@@ -1,0 +1,21 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# Editor and OS files
+.DS_Store
+
+# Original file
+Computational methods for fluid dynamics (Ferziger J.H) (z-library.sk, 1lib.sk, z-lib.sk).pdf

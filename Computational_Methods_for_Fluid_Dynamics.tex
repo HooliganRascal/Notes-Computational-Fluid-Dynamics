@@ -1,0 +1,122 @@
+% !TEX program = xelatex
+\documentclass[12pt]{extarticle}
+
+\usepackage{multicol}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{diagbox}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usepackage{indentfirst}
+\usepackage{xcolor, soul}
+\usepackage[a4paper,
+			top=2.0cm,             
+			bottom=2.0cm, 
+			left=2.5cm, 
+			right=2.5cm]{geometry}
+\usepackage{color}
+
+\definecolor{notelightblue}{RGB}{185,220,245}
+\colorlet{noteobsidian}{violet!50!white}
+
+\newcommand{\noteremark}[1]{
+	\par\smallskip\noindent\colorbox{notelightblue}{
+		\parbox{0.96\linewidth}{
+			\small\raggedright\textcolor{black}{
+				\textbf{Remark.} #1
+			}
+		}
+	}\par\smallskip
+}
+
+\newcommand{\obsidianremark}[1]{
+	\par\smallskip\noindent\colorbox{noteobsidian}{
+		\parbox{0.96\linewidth}{
+			\small\raggedright\textcolor{black}{
+				\textbf{Remark.} #1
+			}
+		}
+	}\par\smallskip
+}
+
+\linespread{1.4}
+\pagecolor{darkgray}
+\color{white}
+\onehalfspacing
+
+\hypersetup{
+	colorlinks = true,
+	allcolors = cyan,
+	urlcolor = yellow,
+	pdfstartview = Fit,
+	breaklinks = true,
+}
+
+\title{Computational Methods for Fluid Dynamics}
+\author{Guernica}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+\tableofcontents
+\thispagestyle{empty}
+\newpage
+\setcounter{page}{1}
+
+\section{Basic Concepts of Fluid Flow}
+
+\subsection{Introduction}
+
+\begin{itemize}
+  \item \textbf{Fluid.} Offers no resistance to shear; deforms under the smallest shear force. Liquids and gases obey the same laws; usually treated as a continuum.
+  \item \textbf{Cause of flow.} External forces: surface forces (pressure, shear; wind on the ocean, moving walls) and body forces (gravity, rotation).
+  \item \textbf{Key properties.} Density and viscosity. Others (Prandtl number, specific heat, surface tension) matter only in special conditions, e.g. large temperature differences. Usually obtained by measurement.
+  \item \textbf{Regimes.} Creeping flow (inertia negligible; suspensions, porous media, micro-devices) $\rightarrow$ laminar (smooth trajectories) $\rightarrow$ turbulent (random, via instability).
+  \item \textbf{Mach number} $Ma = U/a$, with $U$ the flow speed and $a$ the speed of sound: $Ma<0.3$ incompressible, otherwise compressible; $Ma<1$ subsonic, $Ma>1$ supersonic (shock waves), $Ma>5$ hypersonic (heating changes the chemical nature). Compressible and incompressible describe the flow, not the fluid.
+  \item \textbf{Geophysical flows.} Sea water is incompressible (except the deep ocean). The atmosphere is compressible, as density decays exponentially with altitude.
+  \item \textbf{Viscosity.} Important only near walls, so the rest of the flow is inviscid. Newtonian fluids assumed; non-Newtonian fluids excluded.
+  \item \textbf{Other phenomena.} Heat transfer, buoyancy, solute concentration, phase changes (multiphase flow), varying viscosity and surface tension are mostly excluded from this book.
+  \item \textbf{Governing equations} appear in three forms: coordinate-free, integral (finite control volume) and differential tensor (Cartesian frame).
+  \item \textbf{Example.} $U = 100\ \mathrm{m/s}$, $a = 340\ \mathrm{m/s}$ $\implies$ $Ma \approx 0.29 < 0.3$, hence subsonic and incompressible.
+\end{itemize}
+
+\subsection{Conservation Principles}
+
+\begin{itemize}
+  \item \textbf{Control mass (CM).} A fixed quantity of matter, followed by its extensive properties (mass, momentum, energy). Easy for solid bodies, difficult for fluids.
+  \item \textbf{Control volume (CV).} A fixed spatial region through which fluid passes; this control volume approach is used throughout.
+  \item \textbf{Key extensive properties.} Mass and momentum.
+  \item \textbf{Conservation law.} The rate of change of an extensive property in the CM equals externally determined effects.
+\end{itemize}
+
+For mass, which is neither created nor destroyed,
+$$\frac{dm}{dt} = 0$$
+for momentum, Newton's second law gives
+$$\frac{d(m\mathbf{v})}{dt} = \sum \mathbf{f}$$
+where $t$ is time, $m$ mass, $\mathbf{v}$ velocity and $\mathbf{f}$ the forces acting on the CM. Bold symbols denote vectors with three components.
+
+\begin{itemize}
+  \item \textbf{Intensive properties.} Independent of the amount of matter: density $\rho$ (mass per unit volume) and velocity $\mathbf{v}$ (momentum per unit mass).
+  \item \textbf{Conserved intensive property} $\phi$ per unit mass: $\phi=1$ for mass, $\phi=\mathbf{v}$ for momentum, otherwise the conserved scalar per unit mass.
+\end{itemize}
+
+The corresponding extensive property of the CM is
+$$\Phi = \int_{V_{\mathrm{CM}}} \rho\phi\,dV$$
+with $V_{\mathrm{CM}}$ the volume occupied by the CM. Transforming to a CV gives
+$$\frac{d}{dt}\int_{V_{\mathrm{CM}}} \rho\phi\,dV = \frac{\partial}{\partial t}\int_{V_{\mathrm{CV}}} \rho\phi\,dV + \int_{S_{\mathrm{CV}}} \rho\phi(\mathbf{v} - \mathbf{v}_{s})\cdot\mathbf{n}\,dS$$
+where $V_{\mathrm{CV}}$ is the CV volume, $S_{\mathrm{CV}}$ its surface, $\mathbf{n}$ the outward unit normal, $\mathbf{v}$ the fluid velocity and $\mathbf{v}_{s}$ the velocity of the CV surface.
+
+\begin{itemize}
+	\item \textbf{Meaning.} \textbf{Change in the CM} equals \textbf{change inside the CV} plus \textbf{the net convective (advective) flux of $\phi$ through the CV boundary}.
+  \item \textbf{Fixed CV.} $\mathbf{v}_{s} = 0$; the first derivative becomes a local partial derivative.
+  \item \textbf{CV moving with the fluid.} The boundary coincides with a CM, so $\mathbf{v} = \mathbf{v}_{s}$ and the flux term vanishes.
+  \item \textbf{Convention.} This book uses a \textbf{fixed CV}; $V$ denotes its volume and $S$ its surface. Mass, momentum and scalar conservation follow in the next sections.
+\end{itemize}
+\obsidianremark{The derivation of such conservation equation and the connection with \textbf{Stoke's Equation} will be seen in Obsidian}
+
+\end{document}
